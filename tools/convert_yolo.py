@@ -2,7 +2,7 @@
 """Convert YOLOv8n (COCO object detection) to a LiteRT (.tflite) model for Mode B.
 
 Run once on a dev machine (not on the phone), then copy the output into
-app/src/main/assets/yolov8n.tflite.
+app/src/main/assets/yolov8n_fp16.tflite.
 
 Prerequisites:
 
@@ -10,7 +10,7 @@ Prerequisites:
 
 Example:
 
-    python tools/convert_yolo.py --imgsz 320 --output app/src/main/assets/yolov8n.tflite
+    python tools/convert_yolo.py --imgsz 320 --output app/src/main/assets/yolov8n_fp16.tflite
 
 The export bakes NMS into the graph (nms=True), so the model emits a single
 [1, 6, maxDet] tensor (x1, y1, x2, y2, confidence, classId) — the parser in
