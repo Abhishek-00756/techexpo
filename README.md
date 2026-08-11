@@ -3,19 +3,29 @@
 Camera to depth to real-time audio, built for blind / low-vision users.
 Camera feed -> LiteRT MiDaS small depth map (256x256) -> L/C/R zone
 processing -> stereo sine synthesis via `AudioTrack` streaming. All inference
-is on-device.
+is on-device — Python only appears once, offline, during model conversion
+(see `tools/`); it never ships. The APK contains only Kotlin, the on-device
+LiteRT runtime, and the `.tflite` models as plain assets.
 
 **Mode A (Soundscape)** is the continuous tone engine. **Mode B (Narrated)**
 adds a second, lighter model (YOLOv8n -> .tflite) whose boxes are fused with
 the depth map and spoken as short phrases ("Chair, 2 meters ahead"), with a
-centroid tracker so it can say "Person approaching from your left." A mode
+centroid tracker so it can say "A person is coming from your left." A mode
 toggle cycles Soundscape / Narrated / Hybrid.
 
 **Hybrid** runs the soundscape continuously as the background layer and lets
 narrated announcements duck it: the tone drops to ~20% volume while a phrase
 is spoken (driven by `AnnouncementManager.isSpeaking` -> `SonificationEngine`
 ducking), then restores. Both audio streams use
-`USAGE_ASSISTANCE_ACCESSIBILITY` so the OS never fights them over audio focus.
+`USAGE_ASSISTANCE_ACCESSIBILITY` so the OS never fights them over audio focus
+— this also means both route automatically to whatever output is active:
+wired, Bluetooth earbuds, or bone-conduction, with no extra code required.
+
+**Coverage limitation.** The phone camera has a single fixed forward-facing
+field of view. It covers chest/head-height obstacles ahead — the white
+cane's blind spot — but not the ground, sides, or behind; the cane still
+covers ground level. This is complementary coverage, not full 360°/full-body
+coverage, and should be described that way in any pitch materials.
 
 Two threads carry the load:
 
@@ -60,7 +70,7 @@ tools/
 3. Generate the models (see `tools/convert_midas.py` and
    `tools/convert_yolo.py`) and place them at
    `app/src/main/assets/midas_small.tflite` and
-   `app/src/main/assets/yolov8n.tflite`. The detection model is loaded
+   `app/src/main/assets/yolov8n_fp16.tflite`. The detection model is loaded
    lazily, so the soundscape runs even before it exists.
 4. Build and install on a **physical device** — emulators can't give real
    camera/GPU timing.
@@ -164,7 +174,10 @@ small risks underruns).
 
 Mode B detection rate is set by `ModeBEngine.minDetectionIntervalMs`; the
 debug overlay's objects counter is the number of live tracks. TTS voice
-quality varies by device — on-device neural voices are a stretch goal.
+quality varies by device; `AnnouncementManager` already selects the
+highest-quality installed on-device voice automatically. Bundling a
+dedicated neural TTS engine for a more natural voice is a possible future
+enhancement — it adds APK size and is a stretch goal, not required for MVP.
 
 ## Mode B build order (milestones)
 
