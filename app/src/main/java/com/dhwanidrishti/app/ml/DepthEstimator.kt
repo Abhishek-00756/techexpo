@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.util.Log
 import org.tensorflow.lite.Delegate
 import org.tensorflow.lite.Interpreter
 import org.tensorflow.lite.gpu.CompatibilityList
@@ -46,6 +47,9 @@ class DepthEstimator(context: Context) {
         }
         val model = FileUtil.loadMappedFile(context, "midas_small.tflite")
         interpreter = Interpreter(model, options)
+        // Step 8: some devices silently fall back to CPU, which changes the
+        // whole latency profile. Log which delegate actually attached.
+        Log.i(TAG, if (gpuDelegate != null) "GPU delegate attached" else "GPU delegate unavailable, running on CPU")
     }
 
     /**
@@ -89,6 +93,7 @@ class DepthEstimator(context: Context) {
 
     private companion object {
         const val INPUT_SIZE = 256
+        const val TAG = "DhwaniDrishti.Depth"
         val IMAGENET_MEAN = floatArrayOf(0.485f, 0.456f, 0.406f)
         val IMAGENET_STD = floatArrayOf(0.229f, 0.224f, 0.225f)
     }

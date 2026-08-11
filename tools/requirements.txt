@@ -4,3 +4,4 @@ onnx-tf
 tensorflow
 torch
 torchvision
+ultralytics

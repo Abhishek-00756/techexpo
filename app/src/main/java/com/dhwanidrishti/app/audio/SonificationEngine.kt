@@ -25,6 +25,16 @@ class SonificationEngine {
     @Volatile private var gainR = 0.5f
     @Volatile private var masterGain = 1f
 
+    /** When true (Narrated mode), the tone is silenced but the loop keeps running. */
+    @Volatile var muted: Boolean = false
+
+    /**
+     * Volume multiplier applied while Mode B is speaking, so a narrated
+     * announcement can duck the tone instead of shouting over it. Set to
+     * [DUCK_LEVEL] (0.2f) during speech, restored to 1.0f after.
+     */
+    @Volatile var duckMultiplier: Float = 1f
+
     private var phaseL = 0.0
     private var phaseR = 0.0
 
@@ -80,6 +90,14 @@ class SonificationEngine {
     }
 
     /**
+     * Ducks the tone to [DUCK_LEVEL] while Mode B is speaking (hybrid mode),
+     * or restores it to full volume when speech finishes.
+     */
+    fun setDucking(ducking: Boolean) {
+        duckMultiplier = if (ducking) DUCK_LEVEL else 1f
+    }
+
+    /**
      * Called from the inference thread with the latest smoothed zones.
      * Nearer zone -> higher pitch on the matching ear; the closer side is
      * louder; center closeness scales overall loudness.
@@ -119,8 +137,8 @@ class SonificationEngine {
             try {
                 val fL = targetFreqL
                 val fR = targetFreqR
-                val gL = gainL * masterGain
-                val gR = gainR * masterGain
+                val gL = if (muted) 0f else gainL * masterGain * duckMultiplier
+                val gR = if (muted) 0f else gainR * masterGain * duckMultiplier
                 for (i in buffer.indices step 2) {
                     phaseL += TWO_PI * fL / SAMPLE_RATE
                     phaseR += TWO_PI * fR / SAMPLE_RATE
@@ -140,6 +158,7 @@ class SonificationEngine {
         const val SAMPLE_RATE = 44100
         const val MIN_FREQ = 220f
         const val MAX_FREQ = 880f
+        const val DUCK_LEVEL = 0.2f
         val TWO_PI = 2.0 * PI
     }
 }

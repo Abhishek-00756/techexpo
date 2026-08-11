@@ -11,5 +11,30 @@
     <string name="permission_denied_message">The soundscape needs the camera to work. Please allow camera access and try again.</string>
     <string name="permission_retry">Try again</string>
 
-    <string name="stats_format">%1$s fps · %2$s ms inference</string>
+    <string name="stats_format">%1$s fps · %2$s ms model · %3$s ms total · %4$s objects</string>
+
+    <string name="mode_toggle_default">Mode: Soundscape</string>
+    <string name="mode_toggle_format">Mode: %1$s</string>
+    <string name="mode_soundscape">Soundscape</string>
+    <string name="mode_narrated">Narrated</string>
+    <string name="mode_hybrid">Hybrid</string>
+    <string name="mode_soundscape_announcement">Soundscape mode. Continuous tone.</string>
+    <string name="mode_narrated_announcement">Narrated mode. Spoken object announcements.</string>
+    <string name="mode_hybrid_announcement">Hybrid mode. Tone plus spoken announcements.</string>
+
+    <string name="calibration_title">Calibration</string>
+    <string name="calibration_intro">The depth sensor measures relative distances. A quick two-step calibration makes the sound much more accurate. The camera keeps running behind this panel.</string>
+    <string name="calibration_step_near">Step 1 of 2: Hold the phone about half a metre from a wall, then press Record near.</string>
+    <string name="calibration_step_far">Step 2 of 2: Hold the phone about 3 metres from the same wall, then press Record far.</string>
+    <string name="calibration_status">Near: %1$s · Far: %2$s</string>
+    <string name="calibration_recorded">recorded</string>
+    <string name="calibration_pending">pending</string>
+    <string name="btn_record_near">Record near</string>
+    <string name="btn_record_far">Record far</string>
+    <string name="btn_done">Continue</string>
+    <string name="btn_skip">Skip calibration</string>
+    <string name="calibration_record_near_announcement">Near distance recorded.</string>
+    <string name="calibration_record_far_announcement">Far distance recorded. Calibration complete.</string>
+    <string name="calibration_done_announcement">Calibration complete. Starting the soundscape.</string>
+    <string name="calibration_skip_announcement">Calibration skipped. Using automatic distance scale.</string>
 </resources>
